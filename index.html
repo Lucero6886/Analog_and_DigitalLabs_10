@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 10: Mạch Tuần Tự: Flip-Flops</title>
+    <style>
+        :root {
+            --primary: #0284c7; /* Phenikaa blue tone */
+            --primary-light: #e0f2fe;
+            --primary-dark: #0369a1;
+            --secondary: #475569;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --warning-light: #fef08a;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #f1f5f9;
+            --led-off: #cbd5e1;
+            --led-on-red: #ef4444;
+            --led-on-green: #22c55e;
+            --led-on-yellow: #eab308;
+        }
+
+        [data-theme="dark"] {
+            --primary: #38bdf8;
+            --primary-light: #0c4a6e;
+            --primary-dark: #7dd3fc;
+            --secondary: #94a3b8;
+            --success: #22c55e;
+            --warning: #eab308;
+            --warning-light: #713f12;
+            --danger: #ef4444;
+            --danger-light: #7f1d1d;
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border: #334155;
+            --code-bg: #020617;
+            --led-off: #475569;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .overline {
+            text-decoration: overline;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+        }
+
+        .copyright-badge {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+            border: 1px solid var(--primary);
+        }
+
+        h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 0.5rem; line-height: 1.2; }
+        h2 { color: var(--primary); font-size: 1.6rem; margin-top: 2.5rem; border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; }
+        h3 { color: var(--text-main); font-size: 1.3rem; margin-top: 2rem; }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover { transform: translateY(-2px); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.85rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        th { background-color: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .alert-warning { background-color: var(--warning-light); border-left: 4px solid var(--warning); color: var(--text-main); }
+        .alert-danger { background-color: var(--danger-light); border-left: 4px solid var(--danger); color: var(--text-main); }
+        .alert-info { background-color: var(--primary-light); border-left: 4px solid var(--primary); color: var(--text-main); }
+        .alert svg { width: 24px; height: 24px; flex-shrink: 0; }
+        
+        details {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        summary {
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary);
+            user-select: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        summary::before {
+            content: "▶"; font-size: 0.8em; margin-right: 0.5rem; transition: transform 0.2s;
+        }
+        details[open] summary::before { transform: rotate(90deg); }
+
+        summary:hover { color: var(--primary-dark); }
+        .details-content { padding: 1rem 0; border-top: 1px solid var(--border); margin-top: 0.75rem; }
+
+        .btn-group { position: absolute; top: 0; right: 0; display: flex; gap: 0.5rem; }
+        button {
+            background-color: var(--primary); color: white; border: none;
+            padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer;
+            font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        button:hover { background-color: var(--primary-dark); }
+        
+        /* Specialized buttons for simulator */
+        .btn-pulse {
+            background-color: var(--warning); color: #fff;
+        }
+        .btn-pulse:active {
+            background-color: #a16207; transform: scale(0.95);
+        }
+
+        .step-list { counter-reset: step-counter; list-style-type: none; padding-left: 0; }
+        .step-list li { position: relative; padding-left: 3rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 1rem 1rem 1rem 3.5rem; border-radius: 8px; border: 1px solid var(--border); }
+        .step-list li::before {
+            content: counter(step-counter); counter-increment: step-counter;
+            position: absolute; left: 1rem; top: 1rem;
+            width: 1.8rem; height: 1.8rem; border-radius: 50%;
+            background-color: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;
+        }
+
+        .instructor-note {
+            background: repeating-linear-gradient(45deg, var(--warning-light), var(--warning-light) 10px, var(--bg-card) 10px, var(--bg-card) 20px);
+            border: 2px dashed var(--warning);
+        }
+        
+        .blank-input {
+            display: inline-block; width: 60px; height: 30px; border-bottom: 2px dashed var(--secondary); text-align: center; font-weight: bold;
+        }
+
+        svg.diagram { width: 100%; max-width: 550px; height: auto; display: block; margin: 1rem auto; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        
+        .simulator {
+            background-color: var(--code-bg);
+            border: 2px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        .sim-title { font-weight: bold; color: var(--primary); margin-bottom: 1rem; }
+        .sim-board { display: flex; justify-content: space-between; align-items: center; max-width: 500px; margin: 0 auto; gap: 1rem; }
+        .sim-col { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+        .sim-switch {
+            width: 50px; height: 50px; border-radius: 8px; border: 2px solid var(--border);
+            background: var(--bg-card); font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; color: var(--text-main);
+            box-shadow: 0 4px 0 var(--border); transition: all 0.1s; user-select: none;
+        }
+        .sim-switch:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+        
+        .sim-block {
+            background: var(--primary-light); color: var(--primary-dark); padding: 1.5rem 2rem;
+            border-radius: 8px; font-weight: bold; border: 2px solid var(--primary); position: relative;
+        }
+        .sim-block::before {
+            /* Triangle for clock input */
+            content: ""; position: absolute; left: -2px; top: 75%; transform: translateY(-50%);
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 10px solid var(--primary);
+            display: none;
+        }
+        .sim-block.has-clock::before { display: block; }
+
+        .sim-led-group { display: flex; align-items: center; gap: 0.5rem; font-weight: bold; }
+        .sim-led {
+            width: 24px; height: 24px; border-radius: 50%; background: var(--led-off);
+            border: 2px solid var(--border); transition: all 0.2s;
+        }
+        .led-red { background: var(--led-on-red); box-shadow: 0 0 10px var(--led-on-red); border-color: transparent; }
+        .led-green { background: var(--led-on-green); box-shadow: 0 0 10px var(--led-on-green); border-color: transparent; }
+
+        @media print {
+            body { background-color: white; color: black; }
+            .btn-group, details[open] summary, .instructor-note, .simulator { display: none !important; }
+            details { display: block; background: none; border: none; }
+            .details-content { display: block !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            h2 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="btn-group">
+            <button onclick="toggleTheme()" id="theme-btn">🌓 Giao Diện</button>
+            <button onclick="window.print()">🖨️ In PDF</button>
+        </div>
+        
+        <div class="copyright-badge">
+            Khoa Điện-Điện Tử, Trường Kỹ Thuật Phenikaa, ĐH Phenikaa
+        </div>
+        
+        <h1>Lab 10: Mạch Tuần Tự: Flip-Flops</h1>
+        <h3>Phần Tử Nhớ Cơ Bản Của Máy Tính</h3>
+        <p style="color: var(--text-muted); font-style: italic;">Giảng viên: ThS. Đinh Văn Nam</p>
+        
+        <div class="grid-2" style="margin-top: 2rem; text-align: left;">
+            <div class="card" style="margin-bottom: 0;">
+                <p>⏱️ <strong>Thời lượng dự kiến:</strong> 2–3 giờ</p>
+                <p>📈 <strong>Độ khó:</strong> Trung bình - Khó</p>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <p>🧠 <strong>Kiến thức tiên quyết:</strong> Mạch logic tổ hợp, Cổng NAND/NOR, Xung Clock, Khái niệm Cạnh Lên/Cạnh Xuống (Rising/Falling edge).</p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2>1. Bức Tranh Toàn Cảnh (The Big Picture)</h2>
+        <div class="card">
+            <p><strong>Tại sao chúng ta cần mạch tuần tự?</strong></p>
+            <p>Ở Lab 9 (Bộ cộng), ngõ ra phụ thuộc hoàn toàn và <em>ngay lập tức</em> vào ngõ vào hiện tại. Nếu rút dây tín hiệu ngõ vào, kết quả ngõ ra sẽ lập tức mất đi. Các mạch đó không có "trí nhớ".</p>
+            <p>Tuy nhiên, một chiếc máy tính không thể hoạt động nếu không thể ghi nhớ dữ liệu (như RAM, thanh ghi Register). Để tạo ra bộ nhớ, chúng ta cần <strong>Mạch Tuần Tự (Sequential Logic)</strong> - nơi ngõ ra không chỉ phụ thuộc vào tín hiệu điều khiển hiện tại, mà còn phụ thuộc vào <strong>trạng thái trước đó</strong> của mạch điện.</p>
+            <p>Trái tim của mạch tuần tự là phần tử <strong>Flip-Flop</strong>. Mỗi Flip-Flop có khả năng lưu trữ vững chắc 1 bit dữ liệu (0 hoặc 1). Trong bài Lab này, sinh viên sẽ khảo sát cách lưu trữ dữ liệu bằng mạch chốt SR (SR Latch) và làm chủ nhịp điệu của hệ thống số bằng Flip-Flop loại D điều khiển bởi xung nhịp (Clock).</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Mục Tiêu Học Tập (Learning Outcomes)</h2>
+        <div class="card">
+            <p>Sau khi hoàn thành bài thực hành này, sinh viên có khả năng:</p>
+            <ul>
+                <li><strong>Hiểu (Understand):</strong> Phân biệt được sự khác nhau cốt lõi giữa mạch tổ hợp (Combinational) và mạch tuần tự (Sequential). Hiểu ý nghĩa sống còn của xung Clock trong vi xử lý.</li>
+                <li><strong>Làm (Do):</strong> Lắp ráp được mạch chốt SR từ các cổng NAND rời rạc và khảo sát thành công D Flip-Flop bằng IC chuyên dụng 74LS74.</li>
+                <li><strong>Vận dụng (Apply):</strong> Giải thích được hiện tượng "Trạng thái cấm" (Invalid state) của SR Latch và lý do D Flip-Flop (có Clock) giải quyết được vấn đề mất đồng bộ trong thiết kế bộ nhớ.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Chuẩn Bị Trước Lab (Pre-Lab Checklist)</h2>
+        <div class="card">
+            <p>Hãy hoàn thành các kiểm tra sau trước khi cấp nguồn điện cho thực nghiệm:</p>
+            <ol>
+                <li><input type="checkbox"> Đã xem sơ đồ chân (pinout) của IC 74LS00 (NAND) và 74LS74 (Dual D-Type Flip-Flop).</li>
+                <li><input type="checkbox"> Nắm vững quy tắc bất di bất dịch: Ngõ ra Q và <span class="overline">Q</span> luôn luôn phải có mức logic ngược nhau (Q=1 thì <span class="overline">Q</span>=0).</li>
+                <li><input type="checkbox"> <strong>Khái niệm then chốt:</strong> Nhận biết được mạch "Kích hoạt theo mức" (Level-sensitive) và "Kích hoạt theo cạnh" (Edge-triggered).</li>
+                <li><input type="checkbox"> <strong>Nhiệm vụ tư duy:</strong> Dựa vào đặc tính cổng NAND, nếu hai ngõ vào của một mạch chốt NAND đều là 0, ngõ ra sẽ là gì? (Gợi ý: Nó sẽ vi phạm quy tắc Q và <span class="overline">Q</span> ở trên).</li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <h2>4. An Toàn & Cảnh Báo Linh Kiện (Rất Quan Trọng)</h2>
+        <div class="alert alert-danger">
+            <span>⚠️</span>
+            <div>
+                <strong>Cảnh báo VCC/GND & Hiện tượng Dội Phím (Bouncing):</strong>
+                <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                    <li>Giống các bài trước, cắm ngược VCC/GND sẽ làm nổ IC và gây bỏng tay.</li>
+                    <li><strong>Nguy hiểm từ chân nổi (Floating inputs):</strong> IC 74LS74 có các chân Preset (<span class="overline">PRE</span>) và Clear (<span class="overline">CLR</span>) mang tính tích cực thấp. <em>Tuyệt đối không để trống 2 chân này</em>. Hãy nối chúng lên VCC (mức 1) nếu không sử dụng để tránh mạch bị reset liên tục do nhiễu môi trường.</li>
+                    <li><strong>Dội phím cơ học:</strong> Khi bạn bấm nút tạo Clock, tiếp điểm cơ học có thể nảy lên xuống tạo ra hàng chục xung cực nhanh, làm Flip-Flop nhảy trạng thái hỗn loạn. Hãy ấn dứt khoát hoặc sử dụng chức năng 1Hz trên máy phát sóng thay thế.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>5. Lý Thuyết & Trải Nghiệm Mô Phỏng (Interactive)</h2>
+        
+        <h3>5.1. Mạch Chốt SR (Set-Reset Latch)</h3>
+        <p>Đây là phần tử nhớ xuất phát điểm của kỷ nguyên số. Nó có 2 ngõ điều khiển: Set (Đặt lên 1) và Reset (Xóa về 0).</p>
+        <p><strong>Chú ý cực kỳ quan trọng:</strong> Có sự khác biệt lớn giữa <em>lý thuyết tổng quát</em> và <em>linh kiện thực tế</em>:</p>
+        <ul>
+            <li><strong>Lý thuyết (Dùng cổng NOR):</strong> Đưa tín hiệu 1 vào Set sẽ làm Q=1. Đưa 1 vào Reset làm Q=0. Cả hai bằng 0 là Giữ nguyên (Hold). Cả hai bằng 1 là Cấm (Invalid).</li>
+            <li><strong>Thực tế (Dùng cổng NAND - Bài lab này):</strong> Do tính chất cổng NAND, mọi tín hiệu lệnh bị đảo ngược. Để Set, ta phải đưa S=0 (Active-LOW). Để Reset, ta đưa R=0. Trạng thái Hold an toàn là khi S=1 và R=1. Nếu cố tình đưa cả S=0 và R=0, mạch rơi vào trạng thái <strong>Cấm</strong> (buộc cả Q và <span class="overline">Q</span> đều bằng 1).</li>
+        </ul>
+
+        <!-- Simulator: SR Latch -->
+        <div class="simulator">
+            <div class="sim-title">🎮 Demo: Trải nghiệm SR Latch (Tích cực Mức Thấp - NAND)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">Lưu ý: Mức 0 là mức "kích hoạt" ra lệnh thay đổi trạng thái.</p>
+            <div class="sim-board">
+                <div class="sim-col">
+                    <div style="font-weight: bold; color: var(--text-muted);">Inputs</div>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span>S:</span><div class="sim-switch" id="sw-sr-s" onclick="simSR('S')">1</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span>R:</span><div class="sim-switch" id="sw-sr-r" onclick="simSR('R')">1</div>
+                    </div>
+                </div>
+                <div class="sim-block">
+                    NAND<br><span class="overline">S</span><span class="overline">R</span> Latch
+                </div>
+                <div class="sim-col" style="align-items: flex-start;">
+                    <div style="font-weight: bold; color: var(--text-muted);">Outputs</div>
+                    <div class="sim-led-group">
+                        <div class="sim-led led-red" id="led-sr-q"></div> <span>Q</span>
+                    </div>
+                    <div class="sim-led-group">
+                        <div class="sim-led led-green" id="led-sr-qbar"></div> <span><span class="overline">Q</span></span>
+                    </div>
+                </div>
+            </div>
+            <div id="sr-status" style="margin-top: 1rem; font-weight: bold; color: var(--primary);">Trạng thái: Hold (Giữ nguyên)</div>
+        </div>
+
+        <h3>5.2. Flip-Flop Loại D (Đồng Bộ Hóa Bằng Cạnh Clock)</h3>
+        <p>Để hệ thống máy tính hàng tỷ linh kiện hoạt động không bị chồng chéo, người ta thêm 1 tín hiệu chỉ huy huy động toàn quân gọi là Xung Nhịp (Clock - CLK). D Flip-Flop (Data) chỉ được phép "bắt" dữ liệu từ chân D để cập nhật ra ngõ Q <strong>duy nhất tại khoảnh khắc xung Clock đi từ 0 lên 1 (Cạnh Lên)</strong>. Ở mọi thời điểm khác, nó sẽ "đóng băng" nhớ trạng thái cũ, mặc cho ngõ D biến đổi nhiễu loạn ra sao.</p>
+        
+        <!-- Simulator: D Flip-Flop -->
+        <div class="simulator">
+            <div class="sim-title">🎮 Demo: Trải nghiệm D Flip-Flop (Edge-Triggered)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">1. Bấm thay đổi dữ liệu ngõ D.<br>2. Bấm nút Clock (Mô phỏng sườn lên) để khóa dữ liệu đó vào bộ nhớ.</p>
+            <div class="sim-board">
+                <div class="sim-col">
+                    <div style="font-weight: bold; color: var(--text-muted);">Inputs</div>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span>D:</span><div class="sim-switch" id="sw-d-d" onclick="simDData()">0</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <button class="btn-pulse" onclick="simDClock()">↑ CLK Pulse</button>
+                    </div>
+                </div>
+                <div class="sim-block has-clock">
+                    D-Type<br>Flip-Flop
+                </div>
+                <div class="sim-col" style="align-items: flex-start;">
+                    <div style="font-weight: bold; color: var(--text-muted);">Outputs</div>
+                    <div class="sim-led-group">
+                        <div class="sim-led" id="led-d-q"></div> <span>Q</span>
+                    </div>
+                    <div class="sim-led-group">
+                        <div class="sim-led led-green" id="led-d-qbar"></div> <span><span class="overline">Q</span></span>
+                    </div>
+                </div>
+            </div>
+            <div id="d-status" style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">(Thử nhấp đổi Data D liên tục mà KHÔNG bấm Clock xem Q có bị đổi không?)</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>6. Phân Tích Sơ Đồ Nguyên Lý Thực Tế</h2>
+        
+        <details class="instructor-note" open>
+            <summary>🛡️ Đính Chính Học Thuật (Dành Cho Giảng Viên & Sinh Viên)</summary>
+            <div class="details-content">
+                <p>Trong tài liệu giáo trình gốc (phần 10.3.2) có sự thiếu đồng bộ cần làm rõ:</p>
+                <ul>
+                    <li><strong>Bảng chân trị trong sách:</strong> Đang diễn giải lý thuyết của <strong>NOR Latch</strong> (Tích cực Mức Cao: Đưa mức 1 để ra lệnh).</li>
+                    <li><strong>Sơ đồ Hình 10.1 và Procedure 1:</strong> Lại yêu cầu sử dụng cổng <strong>NAND</strong> (IC 74LS00). Mạch dùng cổng NAND tạo thành <span class="overline">S</span><span class="overline">R</span> Latch, là mạch <strong>Tích cực Mức Thấp (Active-LOW)</strong>, nghĩa là Mức 0 mới là mức kích hoạt lệnh.</li>
+                </ul>
+                <p><strong>Kết luận thực hành:</strong> Sinh viên sẽ thực hành với IC 74LS00 (NAND). Do đó, hãy lấy mức 0 làm mức ra lệnh khi suy luận logic. Bảng 10-A bên dưới đã được tái cấu trúc để phản ánh chuẩn xác quy luật của mạch thực tế này.</p>
+            </div>
+        </details>
+
+        <!-- Sơ đồ SVG Cải Tiến Trực Quan -->
+        <svg class="diagram" viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100%" height="100%" fill="#ffffff" rx="8"/>
+            <text x="20" y="25" font-family="Arial" font-size="14" font-weight="bold" fill="#0284c7">Sơ đồ mạch SR Latch sử dụng hồi tiếp chéo (IC 74LS00 - NAND)</text>
+
+            <!-- Tên Tín hiệu -->
+            <text x="20" y="70" font-family="Arial" font-size="16" font-weight="bold"><tspan text-decoration="overline">S</tspan></text>
+            <text x="20" y="190" font-family="Arial" font-size="16" font-weight="bold"><tspan text-decoration="overline">R</tspan></text>
+            <text x="420" y="85" font-family="Arial" font-size="16" font-weight="bold">Q</text>
+            <text x="420" y="175" font-family="Arial" font-size="16" font-weight="bold"><tspan text-decoration="overline">Q</tspan></text>
+
+            <!-- Cổng NAND 1 (Trên) -->
+            <path d="M 120 50 L 160 50 Q 190 50 190 80 Q 190 110 160 110 L 120 110 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="195" cy="80" r="5" fill="white" stroke="#0284c7" stroke-width="2"/>
+            <text x="132" y="85" font-family="Arial" font-size="13" font-weight="bold" fill="#0284c7">NAND1</text>
+
+            <!-- Cổng NAND 2 (Dưới) -->
+            <path d="M 120 140 L 160 140 Q 190 140 190 170 Q 190 200 160 200 L 120 200 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="195" cy="170" r="5" fill="white" stroke="#0284c7" stroke-width="2"/>
+            <text x="132" y="175" font-family="Arial" font-size="13" font-weight="bold" fill="#0284c7">NAND2</text>
+
+            <!-- Dây Inputs -->
+            <line x1="40" y1="65" x2="120" y2="65" stroke="black" stroke-width="2"/>
+            <line x1="40" y1="185" x2="120" y2="185" stroke="black" stroke-width="2"/>
+
+            <!-- Dây Outputs -->
+            <line x1="200" y1="80" x2="400" y2="80" stroke="black" stroke-width="2"/>
+            <line x1="200" y1="170" x2="400" y2="170" stroke="black" stroke-width="2"/>
+
+            <!-- Nút giao Điểm lấy mẫu (Feedback Dots) -->
+            <circle cx="250" cy="80" r="4" fill="black"/>
+            <circle cx="280" cy="170" r="4" fill="black"/>
+
+            <!-- Đường hồi tiếp 1 (Màu đỏ): Từ Q (250, 80) nối về ngõ vào trên của NAND 2 (120, 155) -->
+            <!-- Sử dụng lệnh Arc A để vẽ "nét nhảy" tránh gây nhầm lẫn khi giao cắt -->
+            <path d="M 250 80 L 250 115 L 100 115 L 100 130 A 5 5 0 0 0 100 140 L 100 155 L 120 155" fill="none" stroke="#dc2626" stroke-width="2"/>
+
+            <!-- Đường hồi tiếp 2 (Màu xanh): Từ Q-bar (280, 170) nối về ngõ vào dưới của NAND 1 (120, 95) -->
+            <path d="M 280 170 L 280 135 L 80 135 L 80 95 L 120 95" fill="none" stroke="#16a34a" stroke-width="2"/>
+            
+            <text x="150" y="240" font-family="Arial" font-size="12" fill="#64748b" font-style="italic">Đường chéo màu đỏ và xanh biểu diễn đường tín hiệu tự nuôi (Latch Feedback)</text>
+        </svg>
+    </section>
+
+    <section>
+        <h2>7. Danh Sách Linh Kiện (Components & Instruments)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Linh Kiện</th>
+                    <th>Số Lượng</th>
+                    <th>Vai Trò</th>
+                    <th>Lỗi Thường Gặp Cần Tránh</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Nguồn DC 5V & Breadboard</td><td>1</td><td>Cấp nguồn, nền tảng ráp mạch</td><td>Cấp nguồn sai cực 5V/GND (gây cháy nổ).</td></tr>
+                <tr><td>IC 74LS00 (Quad 2-In NAND)</td><td>1</td><td>Lắp mạch chốt SR cơ bản</td><td>Nối sai vị trí chân của hai đường dây hồi tiếp chéo.</td></tr>
+                <tr><td>IC 74LS74 (Dual D Flip-Flop)</td><td>1</td><td>Thực hành D FF điều khiển bằng Clock</td><td>Để trống chân <span class="overline">PRE</span> và <span class="overline">CLR</span>.</td></tr>
+                <tr><td>Công tắc (Switch/Button)</td><td>3</td><td>Tạo logic 0/1 và xung Clock</td><td>Bấm nút tạo ra hiện tượng dội phím (bouncing).</td></tr>
+                <tr><td>LED & Điện trở 330Ω</td><td>2 bộ</td><td>Hiển thị trạng thái Q và <span class="overline">Q</span></td><td>Cắm ngược Anode (+)/Cathode (-).</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>8. Hướng Dẫn Datasheet & Cảnh Báo Pinout</h2>
+        <div class="card">
+            <details>
+                <summary>⚠️ Điều kiện tiên quyết để IC 74LS74 (D Flip-Flop) hoạt động</summary>
+                <div class="details-content">
+                    <p>IC 74LS74 chứa sẵn 2 bộ D Flip-Flop độc lập. Để mạch chạy thành công, <strong>3 chân điều khiển sau đây KHÔNG ĐƯỢC PHÉP sai sót:</strong></p>
+                    <ul>
+                        <li><strong>Chân 3 (CLK):</strong> Ngõ vào xung nhịp đồng hồ. Biểu tượng hình tam giác (▷) trong datasheet báo hiệu mạch này <strong>Tích cực Cạnh Lên (Positive Edge Triggered)</strong>. Nghĩa là trạng thái Q chỉ được thay đổi duy nhất vào khoảnh khắc điện áp vọt từ 0V lên 5V.</li>
+                        <li><strong>Chân 1 (<span class="overline">PRE</span>) và Chân 4 (<span class="overline">CLR</span>):</strong> Là chân Đặt (Preset) và Xóa (Clear) quyền lực tuyệt đối (không cần chờ Clock). Dấu gạch ngang biểu thị chúng <strong>Tích cực Thấp (Active-LOW)</strong> - nghĩa là chạm GND (0) thì lập tức kích hoạt lệnh.
+                        <br><br>👉 <em>Lỗi kinh điển: Nếu để trống không cắm dây, nhiễu tĩnh điện từ môi trường có thể kéo các chân này xuống 0, làm Flip-Flop bị xóa/đặt liên tục một cách điên rồ. <strong>BẮT BUỘC phải nối cứng chân 1 và 4 vào đường nguồn +5V (VCC)</strong> để vô hiệu hóa chức năng này trong suốt bài Lab.</em></li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section>
+        <h2>9. Dự Đoán Trước Khi Đo Đạc (Predict First)</h2>
+        <div class="alert alert-warning">
+            <span>🧠</span>
+            <p>Phân tích hệ thống logic là kỹ năng sinh tồn của Kỹ sư. Hãy dự đoán kết quả trước khi bật điện để đo thật.</p>
+        </div>
+        
+        <div class="card">
+            <p><strong>Tình huống 1:</strong> Đang dùng D Flip-Flop. Ngõ vào D nối GND (Mức 0). Đèn Q đang Sáng (Q=1). Bạn nhấn nút Clock 1 lần tạo sườn lên. Đèn Q sẽ sáng hay tắt?</p>
+            <details>
+                <summary>Xem phân tích logic</summary>
+                <div class="details-content">
+                    Khi Clock tạo cạnh lên, Flip-Flop mở cửa cho dữ liệu từ chân D đi vào và xuất ra chân Q. Vì D = 0, nên Q lập tức cập nhật thành 0. Đèn Q sẽ <strong>Tắt</strong>. (Và hiển nhiên đèn <span class="overline">Q</span> sẽ bật Sáng).
+                </div>
+            </details>
+            
+            <p style="margin-top: 1rem;"><strong>Tình huống 2:</strong> Vẫn mạch trên. Bạn cố tình gạt công tắc chân D liên tục (lên 1, xuống 0, lên 1) rất nhanh, nhưng <strong>KHÔNG</strong> bấm nút Clock. Đèn Q có chớp tắt theo không?</p>
+            <details>
+                <summary>Xem đáp án</summary>
+                <div class="details-content">
+                    <strong>Hoàn toàn không thay đổi.</strong> Đặc tính "Bắt cạnh" (Edge-triggered) đảm bảo dữ liệu chỉ được lưu vào đúng một nano-giây khi Clock đi lên. Mọi sự thay đổi của D ở giữa các chu kỳ Clock đều bị IC chặn lại. Sự ổn định này giúp CPU máy tính không bị "loạn trí" khi tín hiệu trên bus bị nhiễu!
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section>
+        <h2>10. Trình Tự Thực Hành Bảng Cắm (Procedure)</h2>
+        
+        <div class="card">
+            <h3>Phần 1: Lắp ráp Mạch Chốt SR (Dùng cổng NAND 74LS00)</h3>
+            <ol class="step-list">
+                <li><strong>Đấu nối:</strong> Sử dụng 2 cổng NAND bất kỳ của IC 74LS00. Đi dây chéo ngõ ra của cổng này vòng về làm ngõ vào cổng kia theo đúng sơ đồ SVG ở Mục 6.</li>
+                <li><strong>Cấp tín hiệu:</strong> Nối 2 công tắc gạt vào chân điều khiển S và R. Nối 2 LED vào ngõ ra Q và <span class="overline">Q</span> qua điện trở 330Ω bảo vệ. Cấp nguồn +5V/GND cho IC.</li>
+                <li><strong>Thực nghiệm "Trí Nhớ":</strong> Đưa tổ hợp (S=1, R=1), đây là trạng thái tĩnh Hold. Quan sát xem mạch có nhớ vững trạng thái đèn hiện tại không.</li>
+                <li><strong>Đo đạc:</strong> Lần lượt thay đổi các công tắc để tạo tổ hợp (0-1), (1-0), và (0-0). Quan sát và điền Bảng 10-A. Chú ý ghi nhận hiện tượng phi logic xảy ra ở trạng thái (0-0).</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h3>Phần 2: Khảo sát D Flip-Flop (IC 74LS74)</h3>
+            <ol class="step-list">
+                <li><strong>Gắn IC:</strong> Cắm 74LS74 lên breadboard. Nối VCC (Chân 14) và GND (Chân 7). Bắt buộc đi 2 sợi dây nối chân 1 (<span class="overline">PRE</span>) và 4 (<span class="overline">CLR</span>) lên thanh nguồn dương +5V.</li>
+                <li><strong>Đi dây I/O:</strong> Nối một công tắc gạt vào chân 2 (Data D). Nối một nút nhấn (push button) vào chân 3 (CLK). Lắp LED hiển thị trạng thái tại ngõ ra chân 5 (Q) và 6 (<span class="overline">Q</span>).</li>
+                <li><strong>Đo đạc Đồng bộ (Synchronous):</strong> Đặt D = 1. Xác nhận đèn Q chưa thay đổi. Bấm nút CLK tạo sườn lên. Quan sát LED Q và <span class="overline">Q</span>.</li>
+                <li><strong>Chống nhiễu:</strong> Đổi D = 0 nhưng không bấm CLK, thử lắc nhẹ dây tín hiệu D để xem IC có vô tình "nuốt" nhiễu không. Sau đó bấm CLK để cập nhật dữ liệu. Hoàn thành điền Bảng 10-B.</li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <h2>11. Bảng Kết Quả Đo Đạc</h2>
+        <p><em>Quy ước ghi chép: Điền '1' (nếu đèn Sáng) hoặc '0' (nếu đèn Tắt). Tại bảng 10-A, cột Trạng Thái Sinh viên tự ghi kết luận: Set, Reset, Hold (Giữ nguyên), hoặc Invalid (Cấm).</em></p>
+        
+        <h3>Bảng 10-A: Mạch Latch SR (Sử dụng cổng NAND - Tích cực Mức Thấp)</h3>
+        <table>
+            <thead><tr><th><span class="overline">S</span> (Công tắc)</th><th><span class="overline">R</span> (Công tắc)</th><th>Q (Đo thực tế)</th><th><span class="overline">Q</span> (Đo thực tế)</th><th>Ý nghĩa Trạng thái logic</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>1</td><td><span class="blank-input" style="width:110px; font-weight:normal; font-style:italic;">(Phụ thuộc Q cũ)</span></td><td><span class="blank-input" style="width:110px; font-weight:normal; font-style:italic;">(Phụ thuộc Q cũ)</span></td><td><span class="blank-input" style="width:120px;"></span></td></tr>
+                <tr><td>0</td><td>1</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width:120px;"></span></td></tr>
+                <tr><td>1</td><td>0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width:120px;"></span></td></tr>
+                <tr><td style="color:var(--danger); font-weight:bold;">0</td><td style="color:var(--danger); font-weight:bold;">0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width:120px; color:var(--danger);"></span></td></tr>
+            </tbody>
+        </table>
+        <p style="font-size: 0.9em; color: var(--text-muted);">* Lưu ý: Trạng thái ngõ vào 1-1 được đẩy lên đầu bảng để nhấn mạnh đây là trạng thái mặc định (nghỉ / chờ) của kiến trúc NAND Latch.</p>
+
+        <h3 style="margin-top:2rem;">Bảng 10-B: D Flip-Flop Đồng Bộ Theo Cạnh (IC 74LS74)</h3>
+        <table>
+            <thead><tr><th>D (Dữ liệu vào)</th><th>CLK (Xung nhịp)</th><th>Q (Trạng thái kế tiếp)</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>Cạnh Lên (↑)</td><td><span class="blank-input"></span></td></tr>
+                <tr><td>1</td><td>Cạnh Lên (↑)</td><td><span class="blank-input"></span></td></tr>
+                <tr><td>0 hoặc 1</td><td>Mức 0 hoặc Mức 1 ổn định (Không có sườn)</td><td><span class="blank-input" style="width:130px; font-weight:normal; font-style:italic;">Giữ vững trạng thái Q cũ</span></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>12. Hướng Dẫn Sửa Lỗi (Debugging Guide)</h2>
+        <p>Nếu bảng mạch phản ứng hỗn loạn không như lý thuyết, hãy bình tĩnh rà soát theo cẩm nang sau:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Triệu Chứng Hiện Tại (Symptom)</th>
+                    <th>Nguyên Nhân Khả Dĩ (Cause)</th>
+                    <th>Cách Kiểm Tra & Khắc Phục (Fix)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>(Mạch SR) Cả hai đèn Q và <span class="overline">Q</span> đều bật sáng rực rỡ!</td>
+                    <td>Công tắc S và R đều đang được gạt xuống mức 0.</td>
+                    <td>Mạch đang rơi vào <strong>Trạng thái cấm (Invalid)</strong>. Bản chất cổng NAND xuất mức 1 khi có ít nhất 1 chân vào là 0. Hãy gạt công tắc S và R lên mức 1 để trả mạch về trạng thái Hold.</td>
+                </tr>
+                <tr>
+                    <td>D Flip-Flop nhảy trạng thái chớp nháy loạn xạ khi bấm nút Clock 1 lần.</td>
+                    <td><strong>Dội phím cơ học (Switch Bouncing).</strong> Lá đồng trong nút nhấn nảy lên xuống sinh ra hàng chục xung giả li ti.</td>
+                    <td>Flip-Flop quá nhạy bén. Tạm khắc phục bằng cách ấn phím thật nhanh, dứt khoát. Lý tưởng nhất là lấy tín hiệu Clock chuẩn 1Hz từ máy phát sóng (Signal Generator) của phòng Lab.</td>
+                </tr>
+                <tr>
+                    <td>D Flip-Flop "chết lâm sàng", đèn Q không chịu đổi màu dù đã bấm Clock chuẩn.</td>
+                    <td>Bỏ trống chân <span class="overline">PRE</span> (chân 1) và <span class="overline">CLR</span> (chân 4), hoặc vô tình cắm nhầm xuống GND.</td>
+                    <td>Dò lại đường mạch. Nếu chân 1 hoặc 4 nối GND, IC sẽ bị ép Reset liên tục, vô hiệu hóa hoàn toàn tín hiệu Clock. Phải nhổ dây và cắm lại lên đường VCC (+5V).</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>13. Câu Hỏi Đánh Giá (Concept Questions)</h2>
+        <div class="card">
+            <ol>
+                <li>Khái niệm cốt lõi của "Bộ Nhớ" (Memory) trong linh kiện bán dẫn là gì? Tại sao các khối tổ hợp đồ sộ như ALU hay Bộ cộng toàn phần (Full-Adder) lại không được xếp vào loại có bộ nhớ?</li>
+                <li>Trong thực nghiệm mạch Latch sử dụng cổng NAND, hiện tượng gì xảy ra với hai ngõ ra khi cấp lệnh S=0 và R=0? Tại sao giới học thuật lại cấm sử dụng trạng thái này trong thiết kế thiết bị?</li>
+                <li><strong>Tư duy Ứng dụng:</strong> Đặc tính "chỉ cập nhật dữ liệu khi Clock nảy Cạnh lên" của D Flip-Flop có vai trò sống còn thế nào đối với việc phối hợp đồng bộ hàng tỷ linh kiện bên trong một con chip vi xử lý (CPU)?</li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-top:0;">Thử Thách Kỹ Sư (Mini Challenge) 🚀</h3>
+                <p>Khởi điểm: Bạn đang có mạch D Flip-Flop 74LS74 hoạt động bình thường trên breadboard.</p>
+                <p><strong>Nhiệm vụ:</strong> Tạm rút dây ngõ vào D từ công tắc gạt ra ngoài. Tìm một đoạn cáp nhỏ, <strong>nối chập chân <span class="overline">Q</span> (ngõ ra đảo) vòng ngược về lại chân D (ngõ vào)</strong>.</p>
+                <p>Hành động: Bấm nút Clock chầm chậm vài lần và quan sát kỹ nhịp điệu của đèn Q.</p>
+                <p><em>Câu hỏi: Hiện tượng gì đang xảy ra? Dựa vào quan sát thực tế này, giải thích tại sao trong giới thiết kế IC, cấu trúc nối vòng này lại được vinh danh bằng cái tên <strong>Mạch chia tần số (Divide-by-2)</strong> hay Toggle Flip-Flop?</em></p>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-top:0;">Tiêu Chí Chấm Điểm (Rubric)</h3>
+                <details>
+                    <summary>Xem phân bổ thang điểm (Tổng 10đ)</summary>
+                    <div class="details-content">
+                        <ul style="padding-left: 1.5rem; margin-bottom: 0;">
+                            <li><strong>[2đ] Chuẩn bị (Pre-lab):</strong> Nắm chắc nguyên lý kích mức của NAND Latch và hoàn thành nhiệm vụ nháp.</li>
+                            <li><strong>[3đ] Kỹ năng Hardware:</strong> Lắp dây chính xác, đi dây gọn gàng thẩm mỹ. Nắm luật không để nổi chân điều khiển của 74LS74. Mạch chạy trơn tru.</li>
+                            <li><strong>[2đ] Phân tích Số liệu:</strong> Trực tiếp đo đạc và ghi chép chuẩn xác các sự kiện logic vào hai bảng kết quả thực hành.</li>
+                            <li><strong>[3đ] Báo cáo & Suy luận sâu:</strong> Viết báo cáo rõ ràng, giải thích lưu loát hiện tượng dội phím, nguyên nhân cấm trạng thái (0-0), và lý giải xuất sắc cơ chế hoạt động của Mini Challenge.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="card" style="background-color: var(--primary-light); border-left: 5px solid var(--primary); margin-top: 2rem;">
+            <h2 style="border: none; margin-top: 0; color: var(--primary-dark);">Từ Phòng Thí Nghiệm Đến Tư Duy Hệ Thống Máy Tính</h2>
+            <p>Hôm nay, thông qua bài lab nhỏ này, bạn vừa chế tạo thành công <strong>1 bit bộ nhớ tĩnh</strong>. Nghe có vẻ khiêm tốn, nhưng hãy làm một phép toán phóng đại: Ghép 8 khối D Flip-Flop lại với nhau thành một hàng dọc, và nối chung tất cả các dây Clock của chúng vào một nhịp đập duy nhất, bạn đã thiết kế thành công 1 "Thanh ghi 8-bit" (8-bit Register).</p>
+            <p>Nhìn rộng ra, trong chiếc điện thoại thông minh bạn đang cầm với thanh RAM dung lượng 8GB (Gigabytes), bên trong nó đang cất giữ khoảng <strong>68 tỷ</strong> Flip-Flop hoặc các tế bào tụ điện nhớ tương đương. Tất cả khối lượng khổng lồ đó đều được "chỉ huy" đồng bộ hóa nhịp nhàng bởi một bộ dao động thạch英 (Clock) đập liên tục hàng tỷ nhịp mỗi giây (tần số GHz).</p>
+            <p>Làm chủ được khái niệm vĩ đại về <strong>Cạnh Lên (Rising Edge)</strong> của xung nhịp, và phân tách rõ ràng ranh giới giữa <strong>Trạng thái hiện tại</strong> với <strong>Trạng thái kế tiếp</strong> chính là điểm khởi đầu đưa một sinh viên vươn tới đẳng cấp thiết kế ra các cỗ máy tính toán kiến trúc phức tạp như FSM (Máy trạng thái hữu hạn), FPGA, hay chính thiết kế vi kiến trúc của CPU.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="text-align:center; padding: 2rem; border-top: 1px solid var(--border); margin-top: 3rem; color: var(--text-muted); font-size: 0.9rem;">
+        <p><strong>Bản quyền nội dung thuộc về Khoa Điện-Điện Tử, Trường Kỹ Thuật Phenikaa, Đại Học Phenikaa</strong></p>
+        <p>Giảng viên biên soạn: ThS. Đinh Văn Nam</p>
+    </footer>
+
+</div>
+
+<script>
+    // Giao diện Light/Dark Mode
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const btn = document.getElementById('theme-btn');
+        btn.innerHTML = newTheme === 'dark' ? '☀️ Giao Diện Sáng' : '🌓 Giao Diện Tối';
+    }
+
+    // Logic mô phỏng mạch chốt SR Latch (Cổng NAND - Tích cực Mức Thấp)
+    let stateSR = { S: 1, R: 1 }; // Mặc định các công tắc đang ở mức cao (Hold state)
+    let sr_Q = 1; // Giả sử trạng thái khởi động Q=1
+    let sr_Qbar = 0;
+    
+    function simSR(input) {
+        stateSR[input] = 1 - stateSR[input]; // Đảo 0 <-> 1
+        document.getElementById(`sw-sr-${input.toLowerCase()}`).innerText = stateSR[input];
+        updateSR();
+    }
+    
+    function updateSR() {
+        let s = stateSR.S;
+        let r = stateSR.R;
+        let statusText = document.getElementById('sr-status');
+        
+        if (s === 0 && r === 1) {
+            sr_Q = 1; sr_Qbar = 0;
+            statusText.innerText = "Trạng thái: SET (Đặt lệnh kéo Q lên 1)";
+            statusText.style.color = "var(--success)";
+        } else if (s === 1 && r === 0) {
+            sr_Q = 0; sr_Qbar = 1;
+            statusText.innerText = "Trạng thái: RESET (Xóa Q về 0)";
+            statusText.style.color = "var(--warning)";
+        } else if (s === 1 && r === 1) {
+            // Giữ nguyên trạng thái (Memory retention)
+            statusText.innerText = "Trạng thái: HOLD (Nhớ vững trạng thái cũ)";
+            statusText.style.color = "var(--primary)";
+        } else if (s === 0 && r === 0) {
+            // Lỗi kỹ thuật của cổng NAND
+            sr_Q = 1; sr_Qbar = 1; 
+            statusText.innerText = "Trạng thái: INVALID (CẤM! Q và Q-bar đều bằng 1 là phi logic)";
+            statusText.style.color = "var(--danger)";
+        }
+        
+        // Render màu sắc LED
+        document.getElementById('led-sr-q').className = sr_Q ? 'sim-led led-red' : 'sim-led';
+        document.getElementById('led-sr-qbar').className = sr_Qbar ? 'sim-led led-green' : 'sim-led';
+    }
+
+    // Logic mô phỏng D Flip-Flop (Kích hoạt Cạnh Lên / Edge-Triggered)
+    let stateD_Data = 0;
+    let d_Q = 0;
+    
+    function simDData() {
+        stateD_Data = 1 - stateD_Data;
+        document.getElementById(`sw-d-d`).innerText = stateD_Data;
+        document.getElementById('d-status').innerText = "Ngõ D đã thay đổi. Nhưng chưa có Cạnh Lên Clock, nên Q đang bảo toàn giá trị cũ!";
+        document.getElementById('d-status').style.color = "var(--warning)";
+    }
+    
+    function simDClock() {
+        // Mô phỏng hiệu ứng nạp xung Clock
+        document.getElementById('d-status').innerText = "↑ CẠNH LÊN! Đã đẩy dữ liệu D (" + stateD_Data + ") vào bộ nhớ Q.";
+        document.getElementById('d-status').style.color = "var(--success)";
+        
+        // Lưu trữ giá trị D vào ngõ Q
+        d_Q = stateD_Data;
+        let q_bar = 1 - d_Q;
+        
+        // Render màu sắc LED
+        document.getElementById('led-d-q').className = d_Q ? 'sim-led led-red' : 'sim-led';
+        document.getElementById('led-d-qbar').className = q_bar ? 'sim-led led-green' : 'sim-led';
+        
+        // Trả lại text thông báo sau 2s
+        setTimeout(() => {
+            document.getElementById('d-status').innerText = "(Hệ thống đang nghỉ, chờ xung Clock tiếp theo...)";
+            document.getElementById('d-status').style.color = "var(--text-muted)";
+        }, 2200);
+    }
+    
+    // Khởi tạo giao diện UI ban đầu khi load trang
+    window.onload = function() {
+        updateSR();
+        document.getElementById('led-d-qbar').className = 'sim-led led-green'; // Mặc định ban đầu Q=0, Q-bar=1
+    }
+</script>
+
+</body>
+</html>
